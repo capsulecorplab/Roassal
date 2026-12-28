@@ -223,12 +223,6 @@ RSOSMShape >> osmZoomLevel [
 	^ osmZoomLevel
 ]
 
-{ #category : 'private' }
-RSOSMShape >> osmZoomLevel: anInteger [
-
-	osmZoomLevel := anInteger
-]
-
 { #category : 'accessing' }
 RSOSMShape >> pixelLength [
 	"Pixel length at equator at highest zoom factor. "
