@@ -59,6 +59,12 @@ RSOSMShape >> cacheSize: aNumber [
 	cacheSize := aNumber
 ]
 
+{ #category : 'computing' }
+RSOSMShape >> clip: num min: min max: max [
+
+	^ (num max: min) min: max
+]
+
 { #category : 'accessing' }
 RSOSMShape >> computeEncompassingRectangle [
 	| canvas |
@@ -83,6 +89,12 @@ RSOSMShape >> defaultCacheSize [
 RSOSMShape >> defaultEmptyTile [
 	^ ((StringMorph contents: 'Loading...') center: 127 @ 127)
 				imageFormForRectangle: (0 @ 0 extent: 256 @ 256)
+]
+
+{ #category : 'API -- tiles' }
+RSOSMShape >> defaultTileSize [
+
+	^ 256
 ]
 
 { #category : 'accessing' }
@@ -129,11 +141,41 @@ RSOSMShape >> fromOurSpaceToCameraSpace: aPoint [
 ]
 
 { #category : 'accessing - computed' }
+RSOSMShape >> fromOurSpaceToPixel: aGeoPoint [
+	"Convert a geopoint (lon @ lat) into a pixel"
+
+	| lat lon pixel |
+	lat := aGeoPoint y.
+	lon := aGeoPoint x.
+	pixel := 0 @ 0.
+	(self sinLatitude: lat) = 1 ifTrue: [ ^ pixel ].
+	pixel setX: lon + 180 / 360 setY: 0.5 - ((1 + (self sinLatitude: lat) / (1 - (self sinLatitude: lat))) ln / (4 * Float pi)).
+	pixel
+		setX: (self clip: pixel x * (self mapSize: osmZoomLevel) min: 0 max: (self mapSize: osmZoomLevel) - 1) asInteger
+		setY: (self clip: pixel y * (self mapSize: osmZoomLevel) min: 0 max: (self mapSize: osmZoomLevel) - 1) asInteger.
+	^ pixel
+]
+
+{ #category : 'accessing - computed' }
 RSOSMShape >> fromOurSpaceToTile: aPoint [
 	"Convert our boundaries into the osm space (as set by the zoom level)."
 
 	^ ((self fromOurSpaceToCameraSpace: aPoint) + (self equatorLength / 2))
 		// (self equatorLength / (2 raisedTo: osmZoomLevel))
+]
+
+{ #category : 'accessing - computed' }
+RSOSMShape >> fromPixelToOurSpace: aPixel [
+	"Convert a pixel into a geopoint (lon @ lat)"
+
+	| mapSize x y lat lon pi |
+	pi := Float pi.
+	mapSize := self mapSize: self osmZoomLevel.
+	x := (self clip: aPixel x min: 0 max: mapSize - 1) / mapSize - 0.5.
+	y := 0.5 - ((self clip: aPixel y min: 0 max: mapSize - 1) / mapSize).
+	lat := 90 - (360 * (((0 - y) * 2 * pi) exp arcTan / pi)).
+	lon := 360 * x.
+	^ lon @ lat
 ]
 
 { #category : 'accessing' }
@@ -170,9 +212,21 @@ RSOSMShape >> intersects: aRectangle [
 	^ self shouldNotImplement
 ]
 
+{ #category : 'computing' }
+RSOSMShape >> mapSize: aLevel [
+
+	^ (self defaultTileSize bitShift: aLevel) asInteger
+]
+
 { #category : 'accessing' }
 RSOSMShape >> osmZoomLevel [
 	^ osmZoomLevel
+]
+
+{ #category : 'private' }
+RSOSMShape >> osmZoomLevel: anInteger [
+
+	osmZoomLevel := anInteger
 ]
 
 { #category : 'accessing' }
@@ -201,6 +255,12 @@ RSOSMShape >> renderOn: aCanvas [
 { #category : 'accessing' }
 RSOSMShape >> semaphore [
 	^ semaphore
+]
+
+{ #category : 'computing' }
+RSOSMShape >> sinLatitude: aLatitude [
+
+	^ (aLatitude * (Float pi / 180)) sin
 ]
 
 { #category : 'accessing - computed' }
