@@ -31,25 +31,25 @@ RSOSMShapeTest >> setUp [
 ]
 
 { #category : 'tests' }
-RSOSMShapeTest >> testFromOurSpaceToPixel [
+RSOSMShapeTest >> testFromGeoPointToPixelPoint [
 	"Test basic geopoint to pixel conversion"
 
 	| pixel |
-	pixel := osm fromOurSpaceToPixel: geopoint.
+	pixel := osm fromGeoPointToPixelPoint: geopoint.
 
 	self assert: pixel x isInteger.
 	self assert: pixel y isInteger
 ]
 
 { #category : 'tests' }
-RSOSMShapeTest >> testFromPixelToOurSpace [
+RSOSMShapeTest >> testFromPixelPointToGeoPoint [
 	"Test that geopoint to pixel conversion yields the inverse of pixel to geopoint"
 
 	| expectedMercator pixel point |
 	expectedMercator := geopoint.
 
-	pixel := osm fromOurSpaceToPixel: expectedMercator.
-	point := osm fromPixelToOurSpace: pixel.
+	pixel := osm fromGeoPointToPixelPoint: expectedMercator.
+	point := osm fromPixelPointToGeoPoint: pixel.
 
 	self assert: point y closeTo: expectedMercator y precision: 1e-3.
 	self assert: point x closeTo: expectedMercator x precision: 1e-2

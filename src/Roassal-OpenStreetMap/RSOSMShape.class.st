@@ -126,6 +126,22 @@ RSOSMShape >> fromCameraSpaceToOurSpace: aPoint [
 ]
 
 { #category : 'accessing - computed' }
+RSOSMShape >> fromGeoPointToPixelPoint: aGeoPoint [
+	"Convert a geo point (lon @ lat) into a pixel point, according to the zoom level"
+
+	| lat lon pixelPoint |
+	lat := aGeoPoint y.
+	lon := aGeoPoint x.
+	pixelPoint := 0 @ 0.
+	(self sinLatitude: lat) = 1 ifTrue: [ ^ pixelPoint ].
+	pixelPoint setX: lon + 180 / 360 setY: 0.5 - ((1 + (self sinLatitude: lat) / (1 - (self sinLatitude: lat))) ln / (4 * Float pi)).
+	pixelPoint
+		setX: (self clip: pixelPoint x * (self mapSize: osmZoomLevel) min: 0 max: (self mapSize: osmZoomLevel) - 1) asInteger
+		setY: (self clip: pixelPoint y * (self mapSize: osmZoomLevel) min: 0 max: (self mapSize: osmZoomLevel) - 1) asInteger.
+	^ pixelPoint
+]
+
+{ #category : 'accessing - computed' }
 RSOSMShape >> fromOSMSpaceToOurSpace: aPoint [
 	"Convert a point in OSM space (zoom level) into our space."
 
@@ -141,22 +157,6 @@ RSOSMShape >> fromOurSpaceToCameraSpace: aPoint [
 ]
 
 { #category : 'accessing - computed' }
-RSOSMShape >> fromOurSpaceToPixel: aGeoPoint [
-	"Convert a geopoint (lon @ lat) into a pixel"
-
-	| lat lon pixel |
-	lat := aGeoPoint y.
-	lon := aGeoPoint x.
-	pixel := 0 @ 0.
-	(self sinLatitude: lat) = 1 ifTrue: [ ^ pixel ].
-	pixel setX: lon + 180 / 360 setY: 0.5 - ((1 + (self sinLatitude: lat) / (1 - (self sinLatitude: lat))) ln / (4 * Float pi)).
-	pixel
-		setX: (self clip: pixel x * (self mapSize: osmZoomLevel) min: 0 max: (self mapSize: osmZoomLevel) - 1) asInteger
-		setY: (self clip: pixel y * (self mapSize: osmZoomLevel) min: 0 max: (self mapSize: osmZoomLevel) - 1) asInteger.
-	^ pixel
-]
-
-{ #category : 'accessing - computed' }
 RSOSMShape >> fromOurSpaceToTile: aPoint [
 	"Convert our boundaries into the osm space (as set by the zoom level)."
 
@@ -165,14 +165,14 @@ RSOSMShape >> fromOurSpaceToTile: aPoint [
 ]
 
 { #category : 'accessing - computed' }
-RSOSMShape >> fromPixelToOurSpace: aPixel [
-	"Convert a pixel into a geopoint (lon @ lat)"
+RSOSMShape >> fromPixelPointToGeoPoint: aPixelPoint [
+	"Convert a pixel point into a geo point (lon @ lat), according to the zoom level"
 
 	| mapSize x y lat lon pi |
 	pi := Float pi.
 	mapSize := self mapSize: self osmZoomLevel.
-	x := (self clip: aPixel x min: 0 max: mapSize - 1) / mapSize - 0.5.
-	y := 0.5 - ((self clip: aPixel y min: 0 max: mapSize - 1) / mapSize).
+	x := (self clip: aPixelPoint x min: 0 max: mapSize - 1) / mapSize - 0.5.
+	y := 0.5 - ((self clip: aPixelPoint y min: 0 max: mapSize - 1) / mapSize).
 	lat := 90 - (360 * (((0 - y) * 2 * pi) exp arcTan / pi)).
 	lon := 360 * x.
 	^ lon @ lat
