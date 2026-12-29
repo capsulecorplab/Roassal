@@ -142,6 +142,16 @@ RSOSMShape >> fromGeoPointToPixelPoint: aGeoPoint [
 ]
 
 { #category : 'accessing - computed' }
+RSOSMShape >> fromGeoPointToTilePoint: aGeoPoint [
+	"Convert our boundaries from a geopoint (lon @ lat) to tile point in OSM space (as set by the zoom level)"
+
+	| pixelPoint tilePoint |
+	pixelPoint := self fromGeoPointToPixelPoint: aGeoPoint.
+	tilePoint := self fromPixelPointToTilePoint: pixelPoint.
+	^ tilePoint
+]
+
+{ #category : 'accessing - computed' }
 RSOSMShape >> fromOSMSpaceToOurSpace: aPoint [
 	"Convert a point in OSM space (zoom level) into our space."
 
@@ -186,6 +196,16 @@ RSOSMShape >> fromPixelPointToTilePoint: aPixelPoint [
 	tilepoint := 0 @ 0.
 	tilepoint setX: (aPixelPoint x / self defaultTileSize) asInteger setY: (aPixelPoint y / self defaultTileSize) asInteger.
 	^ tilepoint
+]
+
+{ #category : 'accessing - computed' }
+RSOSMShape >> fromTilePointToGeoPoint: aTilePoint [
+	"Convert a tile point in OSM space to geopoint (lon @ lat)"
+
+	| pixelPoint geoPoint |
+	pixelPoint := self fromTilePointToPixelPoint: aTilePoint.
+	geoPoint := self fromPixelPointToGeoPoint: pixelPoint.
+	^ geoPoint
 ]
 
 { #category : 'accessing - computed' }
