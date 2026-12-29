@@ -178,6 +178,26 @@ RSOSMShape >> fromPixelPointToGeoPoint: aPixelPoint [
 	^ lon @ lat
 ]
 
+{ #category : 'accessing - computed' }
+RSOSMShape >> fromPixelPointToTilePoint: aPixelPoint [
+	"Convert a pixel point to tile point in OSM space"
+
+	| tilepoint |
+	tilepoint := 0 @ 0.
+	tilepoint setX: (aPixelPoint x / self defaultTileSize) asInteger setY: (aPixelPoint y / self defaultTileSize) asInteger.
+	^ tilepoint
+]
+
+{ #category : 'accessing - computed' }
+RSOSMShape >> fromTilePointToPixelPoint: aTilePoint [
+	"Convert a tile point in OSM space to pixel point"
+
+	| pixelpoint |
+	pixelpoint := 0 @ 0.
+	pixelpoint setX: aTilePoint x * self defaultTileSize setY: aTilePoint y * self defaultTileSize.
+	^ pixelpoint
+]
+
 { #category : 'accessing' }
 RSOSMShape >> futures [
 	^ futures
