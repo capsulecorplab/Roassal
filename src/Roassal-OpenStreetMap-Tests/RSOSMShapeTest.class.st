@@ -3,9 +3,10 @@ Test suite for coordinate conversions.
 "
 Class {
 	#name : 'RSOSMShapeTest',
-	#superclass : 'TestCase',
+	#superclass : 'RSTest',
 	#instVars : [
 		'osm',
+		'canvas',
 		'geopoint'
 	],
 	#category : 'Roassal-OpenStreetMap-Tests',
@@ -20,7 +21,11 @@ RSOSMShapeTest >> setUp [
 	super setUp.
 
 	osm := RSOSMShape new.
-	osm osmZoomLevel: 10.
+	canvas := RSCanvas new.
+	canvas addShape: osm.
+	canvas extent: 500 @ 500.
+	canvas camera scale: 1.
+	osm updateOsmZoomLevel.
 
 	"Geographic coordinates for Paris"
 	lat := 48.8567.
