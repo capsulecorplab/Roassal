@@ -36,6 +36,19 @@ RSOSMShapeTest >> setUp [
 ]
 
 { #category : 'tests' }
+RSOSMShapeTest >> testEnd [
+
+	osm := RSOSMShape new.
+	canvas := RSCanvas new.
+	canvas addShape: osm.
+	canvas extent: 500 @ 500.
+	canvas camera scale: 1.
+	osm updateOsmZoomLevel.
+
+	self assert: osm end equals: 64 @ 64
+]
+
+{ #category : 'tests' }
 RSOSMShapeTest >> testFromGeoPointToPixelPoint [
 	"Test basic geopoint to pixel conversion"
 
@@ -58,4 +71,10 @@ RSOSMShapeTest >> testFromPixelPointToGeoPoint [
 
 	self assert: point y closeTo: expectedMercator y precision: 1e-3.
 	self assert: point x closeTo: expectedMercator x precision: 1e-2
+]
+
+{ #category : 'tests' }
+RSOSMShapeTest >> testStart [
+
+	self assert: osm start equals: 63 @ 63
 ]
