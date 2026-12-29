@@ -38,13 +38,6 @@ RSOSMShapeTest >> setUp [
 { #category : 'tests' }
 RSOSMShapeTest >> testEnd [
 
-	osm := RSOSMShape new.
-	canvas := RSCanvas new.
-	canvas addShape: osm.
-	canvas extent: 500 @ 500.
-	canvas camera scale: 1.
-	osm updateOsmZoomLevel.
-
 	self assert: osm end equals: 64 @ 64
 ]
 
