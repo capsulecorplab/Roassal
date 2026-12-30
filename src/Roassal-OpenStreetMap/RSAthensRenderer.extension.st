@@ -48,7 +48,7 @@ RSAthensRenderer >> drawTile: tupleOfThree with: tiles shape: osm [
 					| paint |
 					"Apply the tile's calculated pixel center to the path transform. This synchronizes the translation and scale with the OSM grid"
 					athensCanvas pathTransform
-						translateBy: centerPixel;
+						translateBy: centerPixel * scale;
 						scaleBy: scale.
 
 					"The tile's bounding box is relative to its (0,0) in OSM space"
