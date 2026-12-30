@@ -32,27 +32,34 @@ RSAthensRenderer >> downloadTile: osm key: key [
 
 { #category : '*Roassal-OpenStreetMap' }
 RSAthensRenderer >> drawTile: tupleOfThree with: tiles shape: osm [
-	"Draw a single tile at the right position."
-	| aPoint |
-	aPoint := tupleOfThree first @ tupleOfThree second.
-	(osm tiles
-		at: tupleOfThree
-		ifAbsent: [ self getTileAt: aPoint with: osm key: tupleOfThree ])
-		ifNotNil: [ :aTile |
+
+	| tilePt centerPixel scale |
+	"Construct the point from the tuple components"
+	tilePt := tupleOfThree first @ tupleOfThree second.
+
+	"Use the shape's verified method to find the exact pixel position of this tile"
+	centerPixel := osm fromTilePointToPixelPoint: tilePt.
+
+	"Use the shape's existing remainderZoom method to get the correct scale factor"
+	scale := osm remainderZoom: osm osmZoomLevel.
+
+	(osm tiles at: tupleOfThree ifAbsent: [ self getTileAt: tilePt with: osm key: tupleOfThree ]) ifNotNil: [ :aTile |
 			athensCanvas pathTransform restoreAfter: [
-				| paint |
-				athensCanvas pathTransform
-					translateBy: (osm fromOSMSpaceToOurSpace: aPoint * 256);
-					scaleBy: (osm remainderZoom: osm osmZoomLevel ).
-				athensCanvas setShape: aTile boundingBox.
-				paint := athensCanvas
-					cacheAt: aTile
-					ifAbsentPut: [ aTile asAthensPaintOn: athensCanvas ].
-				athensCanvas setPaint: paint.
-				athensCanvas draw.
-				tiles at: tupleOfThree put: aTile
-			] 
-		]
+					| paint |
+					"Apply the tile's calculated pixel center to the path transform. This synchronizes the translation and scale with the OSM grid"
+					athensCanvas pathTransform
+						translateBy: centerPixel;
+						scaleBy: scale.
+
+					"The tile's bounding box is relative to its (0,0) in OSM space"
+					athensCanvas setShape: aTile boundingBox.
+
+					"Set paint for this tile"
+					paint := athensCanvas cacheAt: aTile ifAbsentPut: [ aTile asAthensPaintOn: athensCanvas ].
+					athensCanvas setPaint: paint.
+					athensCanvas draw.
+
+					tiles at: tupleOfThree put: aTile ] ]
 ]
 
 { #category : '*Roassal-OpenStreetMap' }
