@@ -13,7 +13,9 @@ Class {
 		'osmZoomLevel',
 		'ratio',
 		'futures',
-		'cacheSize'
+		'cacheSize',
+		'mapProjection',
+		'layer'
 	],
 	#category : 'Roassal-OpenStreetMap',
 	#package : 'Roassal-OpenStreetMap'
@@ -155,7 +157,18 @@ RSOSMShape >> fromGeoPointToTilePoint: aGeoPoint [
 RSOSMShape >> fromOSMSpaceToOurSpace: aPoint [
 	"Convert a point in OSM space (zoom level) into our space."
 
-	^ self fromCameraSpaceToOurSpace: aPoint * self equatorLength / (2 raisedTo: osmZoomLevel) / 256 - (self equatorLength / 2)
+	| geoPoint "pixelPoint" absCoord cartCoord |
+	"pixel point -> geo point"
+	geoPoint := self fromPixelPointToGeoPoint: aPoint.
+
+	"convert geo point to abs coords"
+	absCoord := AbsoluteCoordinates latitudeInDegrees: geoPoint y longitudeInDegrees: geoPoint x.
+
+	"convert abs coords to cartesian coords"
+	cartCoord := mapProjection projLatLonToCart: absCoord.
+
+	"return cartesian coords as point"
+	^ cartCoord xInMeters @ cartCoord yInMeters
 ]
 
 { #category : 'accessing - computed' }
@@ -231,13 +244,14 @@ RSOSMShape >> futures: anObject [
 
 { #category : 'initialization' }
 RSOSMShape >> initialize [
+
 	super initialize.
 	tiles := Dictionary new.
 	futures := Dictionary new.
 	emptyTile := self defaultEmptyTile.
 	semaphore := Semaphore forMutualExclusion.
 	self cacheSize: self defaultCacheSize.
-	
+	mapProjection := GeoViewMercatorProjection new
 ]
 
 { #category : 'private' }
